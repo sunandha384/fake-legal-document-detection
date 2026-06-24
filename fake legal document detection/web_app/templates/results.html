@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Analysis Results - Legal Document Detector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .results-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .result-header {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .prediction-badge {
+            display: inline-block;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .prediction-badge.authentic {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .prediction-badge.suspicious {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .prediction-badge.fake {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .confidence-meter {
+            width: 100%;
+            height: 30px;
+            background: var(--light-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .confidence-fill.high {
+            background: linear-gradient(90deg, var(--success-color), #2ecc71);
+        }
+
+        .confidence-fill.medium {
+            background: linear-gradient(90deg, var(--warning-color), #f1c40f);
+        }
+
+        .confidence-fill.low {
+            background: linear-gradient(90deg, var(--danger-color), #c0392b);
+        }
+
+        .analysis-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        .metric-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .feature-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .feature-table th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .recommendations-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations-list li {
+            background: var(--light-bg);
+            border-left: 4px solid var(--secondary-color);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .risk-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .risk-indicator.low {
+            background: var(--success-color);
+        }
+
+        .risk-indicator.medium {
+            background: var(--warning-color);
+        }
+
+        .risk-indicator.high {
+            background: var(--danger-color);
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .btn-custom {
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .chart-container {
+            height: 300px;
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .results-container {
+                padding: 0 0.5rem;
+            }
+
+            .prediction-badge {
+                font-size: 1.2rem;
+                padding: 0.75rem 1.5rem;
+            }
+
+            .metric-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt me-2"></i>
+                Legal Document Detector
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Results</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Results Container -->
+    <div class="results-container">
+        <!-- Result Header -->
+        <div class="result-header">
+            <h1 class="display-5 fw-bold mb-3">Document Analysis Results</h1>
+            
+            <div class="prediction-badge {{ report.summary.risk_level }}">
+                <i class="fas fa-{{ get_prediction_icon(report.summary.overall_prediction) }} me-2"></i>
+                {{ report.summary.overall_prediction|upper }}
+            </div>
+            
+            <div class="confidence-meter">
+                <div class="confidence-fill {{ get_confidence_class(report.summary.confidence) }}" 
+                     style="width: {{ (report.summary.confidence * 100)|round(1) }}%">
+                    {{ (report.summary.confidence * 100)|round(1) }}% Confidence
+                </div>
+            </div>
+            
+            <p class="text-muted mt-3">
+                <strong>Risk Level:</strong> 
+                <span class="risk-indicator {{ report.summary.risk_level }}"></span>
+                {{ report.summary.risk_level|upper }}
+            </p>
+        </div>
+
+        <!-- Document Information -->
+        <div class="analysis-section">
+            <h2><i class="fas fa-file-alt me-2"></i>Document Information</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Document ID:</strong> {{ report.document_info.document_id }}</p>
+                    <p><strong>Original Filename:</strong> {{ report.document_info.original_filename }}</p>
+                    <p><strong>File Size:</strong> {{ (report.document_info.file_size / 1024 / 1024)|round(2) }} MB</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Analysis Date:</strong> {{ report.analysis_timestamp }}</p>
+                    <p><strong>Upload Time:</strong> {{ report.document_info.upload_time }}</p>
+                    <p><strong>Method:</strong> {{ report.detailed_results.method|title }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="analysis-section">
+            <h2><i class="fas fa-chart-line me-2"></i>Key Metrics</h2>
+            <div class="row">
+                <!-- Barcode Metrics -->
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.barcode_analysis.barcode_count }}</div>
+                        <div class="metric-label">Barcodes Found</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.barcode_analysis.valid_barcode_count }}</div>
+                        <div class="metric-label">Valid Barcodes</div>
+                    </div>
+                </div>
+                
+                <!-- Stamp Metrics -->
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.stamp_analysis.stamp_count }}</div>
+                        <div class="metric-label">Stamps Found</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.stamp_analysis.authentic_count }}</div>
+                        <div class="metric-label">Authentic Stamps</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <!-- Text Metrics -->
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.text_analysis.word_count }}</div>
+                        <div class="metric-label">Word Count</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.text_analysis.has_legal_terms }}</div>
+                        <div class="metric-label">Legal Terms</div>
+                    </div>
+                </div>
+                
+                <!-- Quality Metrics -->
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ (report.image_quality.resolution / 1000000)|round(1) }}M</div>
+                        <div class="metric-label">Resolution</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.image_quality.sharpness|round(0) }}</div>
+                        <div class="metric-label">Sharpness</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Analysis -->
+        <div class="row">
+            <!-- Barcode Analysis -->
+            <div class="col-md-6">
+                <div class="analysis-section">
+                    <h3><i class="fas fa-barcode me-2"></i>Barcode Analysis</h3>
+                    <table class="table feature-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Total Barcodes</td>
+                                <td>{{ report.barcode_analysis.barcode_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Valid Barcodes</td>
+                                <td>{{ report.barcode_analysis.valid_barcode_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Legal Document Barcodes</td>
+                                <td>{{ report.barcode_analysis.legal_document_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Average Risk Score</td>
+                                <td>{{ "%.3f"|format(report.barcode_analysis.avg_risk_score) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Maximum Risk Score</td>
+                                <td>{{ "%.3f"|format(report.barcode_analysis.max_risk_score) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Stamp Analysis -->
+            <div class="col-md-6">
+                <div class="analysis-section">
+                    <h3><i class="fas fa-certificate me-2"></i>Stamp Analysis</h3>
+                    <table class="table feature-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Total Stamps</td>
+                                <td>{{ report.stamp_analysis.stamp_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Authentic Stamps</td>
+                                <td>{{ report.stamp_analysis.authentic_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Suspicious Stamps</td>
+                                <td>{{ report.stamp_analysis.suspicious_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Average Confidence</td>
+                                <td>{{ "%.3f"|format(report.stamp_analysis.avg_confidence) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Overall Risk</td>
+                                <td>{{ "%.3f"|format(report.stamp_analysis.overall_risk) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text and Layout Analysis -->
+        <div class="row">
+            <!-- Text Analysis -->
+            <div class="col-md-6">
+                <div class="analysis-section">
+                    <h3><i class="fas fa-font me-2"></i>Text Analysis</h3>
+                    <table class="table feature-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Text Length</td>
+                                <td>{{ report.text_analysis.text_length }}</td>
+                            </tr>
+                            <tr>
+                                <td>Word Count</td>
+                                <td>{{ report.text_analysis.word_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Line Count</td>
+                                <td>{{ report.text_analysis.line_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Legal Terms Found</td>
+                                <td>{{ report.text_analysis.has_legal_terms }}</td>
+                            </tr>
+                            <tr>
+                                <td>Uppercase Ratio</td>
+                                <td>{{ "%.3f"|format(report.text_analysis.uppercase_ratio) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Layout Analysis -->
+            <div class="col-md-6">
+                <div class="analysis-section">
+                    <h3><i class="fas fa-th-large me-2"></i>Layout Analysis</h3>
+                    <table class="table feature-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Aspect Ratio</td>
+                                <td>{{ "%.3f"|format(report.layout_analysis.aspect_ratio) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Contour Count</td>
+                                <td>{{ report.layout_analysis.contour_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Edge Density</td>
+                                <td>{{ "%.3f"|format(report.layout_analysis.edge_density) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Symmetry Score</td>
+                                <td>{{ "%.3f"|format(report.layout_analysis.symmetry_score) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Header/Footer</td>
+                                <td>{{ report.layout_analysis.has_header_footer }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Quality -->
+        <div class="analysis-section">
+            <h3><i class="fas fa-image me-2"></i>Image Quality Analysis</h3>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ (report.image_quality.resolution / 1000000)|round(1) }}M</div>
+                        <div class="metric-label">Resolution (MP)</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.image_quality.brightness|round(0) }}</div>
+                        <div class="metric-label">Brightness</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.image_quality.contrast|round(0) }}</div>
+                        <div class="metric-label">Contrast</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ report.image_quality.sharpness|round(0) }}</div>
+                        <div class="metric-label">Sharpness</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="analysis-section">
+            <h3><i class="fas fa-lightbulb me-2"></i>Recommendations</h3>
+            <ul class="recommendations-list">
+                {% for recommendation in report.recommendations %}
+                    <li>
+                        <i class="fas fa-check-circle me-2 text-success"></i>
+                        {{ recommendation }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="/" class="btn btn-primary btn-custom me-2">
+                <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+            <a href="/download_report/json/{{ report.document_info.document_id }}" class="btn btn-secondary btn-custom me-2">
+                <i class="fas fa-download me-2"></i>Download JSON
+            </a>
+            <a href="/download_report/html/{{ report.document_info.document_id }}" class="btn btn-info btn-custom">
+                <i class="fas fa-file-code me-2"></i>Download HTML
+            </a>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Add some interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate confidence meter on load
+            setTimeout(() => {
+                const confidenceFill = document.querySelector('.confidence-fill');
+                if (confidenceFill) {
+                    confidenceFill.style.width = confidenceFill.style.width;
+                }
+            }, 100);
+
+            // Add hover effects to metric cards
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px) scale(1.05)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+            // Print functionality
+            window.addEventListener('beforeprint', function() {
+                document.body.classList.add('printing');
+            });
+
+            window.addEventListener('afterprint', function() {
+                document.body.classList.remove('printing');
+            });
+        });
+
+        // Helper functions for Flask templates
+        function getPredictionIcon(prediction) {
+            switch (prediction) {
+                case 'authentic': return 'check-circle';
+                case 'suspicious': return 'exclamation-triangle';
+                case 'fake': return 'times-circle';
+                default: return 'question-circle';
+            }
+        }
+
+        function getConfidenceClass(confidence) {
+            if (confidence > 0.8) return 'high';
+            if (confidence > 0.6) return 'medium';
+            return 'low';
+        }
+    </script>
+
+    <style>
+        @media print {
+            .navbar, .action-buttons {
+                display: none !important;
+            }
+            
+            .analysis-section {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            
+            body {
+                background: white !important;
+            }
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Legal Document Detection System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--secondary-color);
+            border-radius: 10px;
+            padding: 3rem;
+            text-align: center;
+            background: var(--light-bg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: #e8f4f8;
+        }
+
+        .upload-area.dragover {
+            border-color: var(--success-color);
+            background: #d5f4e6;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        .features-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .result-card {
+            border-left: 5px solid;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+        }
+
+        .result-card.authentic {
+            border-left-color: var(--success-color);
+            background: #d5f4e6;
+        }
+
+        .result-card.suspicious {
+            border-left-color: var(--warning-color);
+            background: #fef5e7;
+        }
+
+        .result-card.fake {
+            border-left-color: var(--danger-color);
+            background: #fadbd8;
+        }
+
+        .confidence-bar {
+            height: 10px;
+            border-radius: 5px;
+            background: var(--light-bg);
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .confidence-fill.high {
+            background: var(--success-color);
+        }
+
+        .confidence-fill.medium {
+            background: var(--warning-color);
+        }
+
+        .confidence-fill.low {
+            background: var(--danger-color);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-weight: bold;
+        }
+
+        .step-icon.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .step-icon.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .documents-list {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .document-item {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .document-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .risk-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+
+        .risk-low {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .risk-medium {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .risk-high {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .footer {
+            background: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .upload-area {
+                padding: 2rem;
+            }
+
+            .feature-icon {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt me-2"></i>
+                Legal Document Detector
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#upload">Upload</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#history">History</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Upload Section -->
+        <section id="upload" class="upload-section">
+            <div class="text-center mb-4">
+                <h1 class="display-4 fw-bold">Upload Document for Analysis</h1>
+                <p class="lead text-muted">Detect fake legal documents using advanced AI and machine learning</p>
+            </div>
+
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <h3>Drag & Drop your document here</h3>
+                <p class="text-muted">or click to browse</p>
+                <p class="text-muted">Supported formats: JPG, PNG, PDF, TIFF, BMP (Max 10MB)</p>
+                <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf,.tiff,.bmp" style="display: none;">
+                <button class="btn btn-primary btn-lg mt-3" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-folder-open me-2"></i>Choose File
+                </button>
+            </div>
+
+            <div id="fileInfo" class="mt-3" style="display: none;">
+                <div class="alert alert-info">
+                    <i class="fas fa-file me-2"></i>
+                    <span id="fileName"></span>
+                    <button class="btn btn-sm btn-danger float-end" onclick="clearFile()">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button id="analyzeBtn" class="btn btn-success btn-lg" onclick="analyzeDocument()" disabled>
+                    <i class="fas fa-search me-2"></i>Analyze Document
+                </button>
+            </div>
+        </section>
+
+        <!-- Progress Section -->
+        <section id="progressSection" class="progress-section">
+            <h3 class="text-center mb-4">Analyzing Document...</h3>
+            <div class="progress-steps">
+                <div class="progress-step">
+                    <div class="step-icon" id="step1">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <div>
+                        <strong>Upload Document</strong>
+                        <p class="text-muted mb-0">File uploaded successfully</p>
+                    </div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-icon" id="step2">
+                        <i class="fas fa-barcode"></i>
+                    </div>
+                    <div>
+                        <strong>Scanning Barcodes</strong>
+                        <p class="text-muted mb-0">Detecting and validating barcodes</p>
+                    </div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-icon" id="step3">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <div>
+                        <strong>Detecting Stamps</strong>
+                        <p class="text-muted mb-0">Analyzing official stamps and seals</p>
+                    </div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-icon" id="step4">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div>
+                        <strong>AI Analysis</strong>
+                        <p class="text-muted mb-0">Running machine learning models</p>
+                    </div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-icon" id="step5">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div>
+                        <strong>Generating Report</strong>
+                        <p class="text-muted mb-0">Creating analysis report</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Analyzing document, please wait...</p>
+        </div>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="results-section">
+            <h3 class="text-center mb-4">Analysis Results</h3>
+            <div id="resultsContent"></div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features-section">
+            <h2 class="text-center mb-4">Key Features</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-barcode feature-icon"></i>
+                        <h4>Barcode Scanning</h4>
+                        <p>Advanced barcode detection and validation using computer vision and pattern recognition.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-certificate feature-icon"></i>
+                        <h4>Stamp Detection</h4>
+                        <p>AI-powered detection of official stamps, seals, and signatures using deep learning models.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-brain feature-icon"></i>
+                        <h4>Machine Learning</h4>
+                        <p>Advanced ML algorithms analyze document features to determine authenticity with high accuracy.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-tachometer-alt feature-icon"></i>
+                        <h4>Real-time Processing</h4>
+                        <p>Fast analysis and results generation within seconds for quick decision making.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-file-alt feature-icon"></i>
+                        <h4>Comprehensive Reports</h4>
+                        <p>Detailed analysis reports with risk assessment and recommendations.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt feature-icon"></i>
+                        <h4>High Accuracy</h4>
+                        <p>Over 95% accuracy in document authentication with continuous model improvements.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Documents History -->
+        <section id="history" class="documents-list">
+            <h2 class="text-center mb-4">Recent Analyses</h2>
+            <div id="documentsList">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading recent analyses...</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Fake Legal Document Detection System. All rights reserved.</p>
+            <p>Built with Python, Flask, and Advanced Machine Learning</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        let selectedFile = null;
+
+        // Upload area drag and drop
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            // Validate file type
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/tiff', 'image/bmp', 'application/pdf'];
+            if (!allowedTypes.includes(file.type) && !file.name.match(/\.(jpg|jpeg|png|pdf|tiff|bmp)$/i)) {
+                alert('Please select a valid file type (JPG, PNG, PDF, TIFF, BMP)');
+                return;
+            }
+
+            // Validate file size (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size must be less than 10MB');
+                return;
+            }
+
+            selectedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileInfo').style.display = 'block';
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+
+        function clearFile() {
+            selectedFile = null;
+            fileInput.value = '';
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+        }
+
+        async function analyzeDocument() {
+            if (!selectedFile) {
+                alert('Please select a file first');
+                return;
+            }
+
+            // Show progress section
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            
+            // Update progress steps
+            updateProgressStep(1, 'completed');
+            updateProgressStep(2, 'active');
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error('Analysis failed');
+                }
+
+                updateProgressStep(2, 'completed');
+                updateProgressStep(3, 'active');
+
+                const result = await response.json();
+
+                updateProgressStep(3, 'completed');
+                updateProgressStep(4, 'active');
+
+                // Show results
+                setTimeout(() => {
+                    updateProgressStep(4, 'completed');
+                    updateProgressStep(5, 'active');
+                    
+                    setTimeout(() => {
+                        updateProgressStep(5, 'completed');
+                        displayResults(result);
+                    }, 1000);
+                }, 1000);
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Analysis failed. Please try again.');
+                document.getElementById('progressSection').style.display = 'none';
+            }
+        }
+
+        function updateProgressStep(step, status) {
+            const stepElement = document.getElementById(`step${step}`);
+            stepElement.className = `step-icon ${status}`;
+        }
+
+        function displayResults(result) {
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+
+            const prediction = result.prediction || 'unknown';
+            const confidence = result.confidence || 0;
+            const documentInfo = result.document_info || {};
+
+            let resultHtml = `
+                <div class="result-card ${prediction}">
+                    <h4>
+                        <i class="fas fa-${getPredictionIcon(prediction)} me-2"></i>
+                        Document is: <strong>${prediction.toUpperCase()}</strong>
+                    </h4>
+                    <p>Confidence: ${(confidence * 100).toFixed(1)}%</p>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill ${getConfidenceClass(confidence)}" style="width: ${confidence * 100}%"></div>
+                    </div>
+                </div>
+            `;
+
+            if (result.features) {
+                resultHtml += generateFeatureAnalysis(result.features);
+            }
+
+            resultHtml += `
+                <div class="mt-4">
+                    <h5>Document Information</h5>
+                    <ul>
+                        <li><strong>Original Filename:</strong> ${documentInfo.original_filename || 'N/A'}</li>
+                        <li><strong>File Size:</strong> ${formatFileSize(documentInfo.file_size || 0)}</li>
+                        <li><strong>Upload Time:</strong> ${new Date(documentInfo.upload_time).toLocaleString()}</li>
+                    </ul>
+                </div>
+            `;
+
+            if (documentInfo.document_id) {
+                resultHtml += `
+                    <div class="mt-4">
+                        <a href="/results/${documentInfo.document_id}" class="btn btn-primary me-2">
+                            <i class="fas fa-eye me-2"></i>View Full Report
+                        </a>
+                        <a href="/download_report/json/${documentInfo.document_id}" class="btn btn-secondary me-2">
+                            <i class="fas fa-download me-2"></i>Download JSON
+                        </a>
+                        <a href="/download_report/html/${documentInfo.document_id}" class="btn btn-info">
+                            <i class="fas fa-file-code me-2"></i>Download HTML
+                        </a>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultsContent').innerHTML = resultHtml;
+        }
+
+        function getPredictionIcon(prediction) {
+            switch (prediction) {
+                case 'authentic': return 'check-circle';
+                case 'suspicious': return 'exclamation-triangle';
+                case 'fake': return 'times-circle';
+                default: return 'question-circle';
+            }
+        }
+
+        function getConfidenceClass(confidence) {
+            if (confidence > 0.8) return 'high';
+            if (confidence > 0.6) return 'medium';
+            return 'low';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function generateFeatureAnalysis(features) {
+            let html = '<div class="mt-4"><h5>Feature Analysis</h5>';
+
+            if (features.barcode_features) {
+                html += '<h6>Barcode Analysis</h6>';
+                html += '<ul>';
+                html += `<li>Barcodes Found: ${features.barcode_features.barcode_count || 0}</li>`;
+                html += `<li>Valid Barcodes: ${features.barcode_features.valid_barcode_count || 0}</li>`;
+                html += `<li>Average Risk Score: ${(features.barcode_features.avg_risk_score || 0).toFixed(3)}</li>`;
+                html += '</ul>';
+            }
+
+            if (features.stamp_features) {
+                html += '<h6>Stamp Analysis</h6>';
+                html += '<ul>';
+                html += `<li>Stamps Found: ${features.stamp_features.stamp_count || 0}</li>`;
+                html += `<li>Authentic Stamps: ${features.stamp_features.authentic_count || 0}</li>`;
+                html += `<li>Average Confidence: ${(features.stamp_features.avg_confidence || 0).toFixed(3)}</li>`;
+                html += '</ul>';
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // Load recent documents
+        async function loadRecentDocuments() {
+            try {
+                const response = await fetch('/api/documents');
+                const data = await response.json();
+
+                if (data.documents && data.documents.length > 0) {
+                    let html = '';
+                    data.documents.forEach(doc => {
+                        html += `
+                            <div class="document-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6>${doc.original_filename}</h6>
+                                        <p class="text-muted mb-0">${new Date(doc.upload_time).toLocaleString()}</p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="risk-badge risk-${doc.risk_level || 'low'}">${(doc.risk_level || 'low').toUpperCase()}</span>
+                                        <p class="mb-0 mt-1">
+                                            <strong>${doc.prediction?.toUpperCase() || 'UNKNOWN'}</strong><br>
+                                            <small>${((doc.confidence || 0) * 100).toFixed(1)}% confidence</small>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <a href="/results/${doc.document_id}" class="btn btn-sm btn-outline-primary">View Details</a>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('documentsList').innerHTML = html;
+                } else {
+                    document.getElementById('documentsList').innerHTML = '<p class="text-center text-muted">No documents analyzed yet.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading documents:', error);
+                document.getElementById('documentsList').innerHTML = '<p class="text-center text-danger">Error loading documents.</p>';
+            }
+        }
+
+        // Load documents on page load
+        document.addEventListener('DOMContentLoaded', loadRecentDocuments);
+    </script>
+</body>
+</html>

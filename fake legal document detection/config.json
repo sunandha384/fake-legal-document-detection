@@ -1,0 +1,40 @@
+{
+  "upload_folder": "web_app/static/uploads",
+  "max_file_size": 10485760,
+  "allowed_extensions": [".jpg", ".jpeg", ".png", ".pdf", ".tiff", ".bmp"],
+  "image_size": [800, 600],
+  "confidence_threshold": 0.6,
+  "risk_threshold": 0.7,
+  "database": {
+    "host": "localhost",
+    "port": 27017,
+    "name": "legal_docs_db"
+  },
+  "ml_models": {
+    "document_classifier_path": "models/document_classifier.pkl",
+    "stamp_detection_model_path": "models/stamp_detection_model.pt",
+    "barcode_validator_path": "models/barcode_validator.pkl"
+  },
+  "feature_weights": {
+    "barcode_features": 0.3,
+    "stamp_features": 0.25,
+    "text_features": 0.2,
+    "layout_features": 0.15,
+    "image_features": 0.1
+  },
+  "barcode_patterns": {
+    "document_id": "^[A-Z]{2,4}\\d{6,10}$",
+    "case_number": "^[A-Z]{2,3}\\d{4,6}/\\d{4}$",
+    "barcode_sequence": "^\\d{12,14}$"
+  },
+  "stamp_classes": {
+    "0": "official_seal",
+    "1": "notary_stamp",
+    "2": "court_stamp",
+    "3": "government_seal",
+    "4": "company_seal",
+    "5": "signature_stamp",
+    "6": "date_stamp",
+    "7": "fake_stamp"
+  }
+}

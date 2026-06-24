@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "overall_prediction": "AUTHENTIC",
+    "confidence": 0.95,
+    "risk_level": "low"
+  },
+  "analysis": {
+    "prediction": "AUTHENTIC",
+    "confidence": 0.95,
+    "method": "basic_image_analysis",
+    "features": {
+      "width": 731,
+      "height": 637,
+      "total_pixels": 465647,
+      "blur_score": 1488.2772572356314,
+      "image_quality": "good"
+    },
+    "risk_assessment": {
+      "overall_risk": 0.050000000000000044,
+      "risk_factors": []
+    }
+  },
+  "document_info": {
+    "document_id": "dbdfd4fd-d1bb-4dd3-9f54-1e8fcc4edf4c",
+    "original_filename": "Screenshot 2026-04-25 102358.png",
+    "unique_filename": "0328e146-7f89-477d-9d43-f8ab153c632a_Screenshot_2026-04-25_102358.png",
+    "file_path": "static/uploads\\0328e146-7f89-477d-9d43-f8ab153c632a_Screenshot_2026-04-25_102358.png",
+    "file_size": 126820,
+    "upload_time": "2026-04-25T10:24:17.112752"
+  },
+  "timestamp": "2026-04-25T10:24:17.112752"
+}

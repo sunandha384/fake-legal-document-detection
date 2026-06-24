@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "overall_prediction": "AUTHENTIC",
+    "confidence": 0.85,
+    "risk_level": "low"
+  },
+  "analysis": {
+    "prediction": "AUTHENTIC",
+    "confidence": 0.85,
+    "method": "basic_analysis",
+    "features": {
+      "image_quality": "good",
+      "resolution": "sufficient",
+      "format": "pdf"
+    },
+    "risk_assessment": {
+      "overall_risk": 0.15,
+      "risk_factors": []
+    }
+  },
+  "document_info": {
+    "document_id": "1b559346-f3f1-48f4-9e2f-32fe4dd497ae",
+    "original_filename": "PDFGallery_20260425_101645.pdf",
+    "unique_filename": "df2dbf07-6cfd-41f7-b530-ae2be02bc422_PDFGallery_20260425_101645.pdf",
+    "file_path": "static/uploads\\df2dbf07-6cfd-41f7-b530-ae2be02bc422_PDFGallery_20260425_101645.pdf",
+    "file_size": 21128,
+    "upload_time": "2026-04-25T10:19:06.488365"
+  },
+  "timestamp": "2026-04-25T10:19:06.488365"
+}

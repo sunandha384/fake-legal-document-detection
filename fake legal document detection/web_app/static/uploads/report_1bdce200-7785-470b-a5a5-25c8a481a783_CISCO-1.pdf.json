@@ -1,0 +1,30 @@
+{
+  "summary": {
+    "overall_prediction": "AUTHENTIC",
+    "confidence": 0.85,
+    "risk_level": "low"
+  },
+  "analysis": {
+    "prediction": "AUTHENTIC",
+    "confidence": 0.85,
+    "method": "basic_analysis",
+    "features": {
+      "image_quality": "good",
+      "resolution": "sufficient",
+      "format": "pdf"
+    },
+    "risk_assessment": {
+      "overall_risk": 0.15,
+      "risk_factors": []
+    }
+  },
+  "document_info": {
+    "document_id": "a3292de5-b49b-408d-85eb-46358cb00785",
+    "original_filename": "CISCO-1.pdf",
+    "unique_filename": "1bdce200-7785-470b-a5a5-25c8a481a783_CISCO-1.pdf",
+    "file_path": "static/uploads\\1bdce200-7785-470b-a5a5-25c8a481a783_CISCO-1.pdf",
+    "file_size": 213097,
+    "upload_time": "2026-04-29T22:04:07.684889"
+  },
+  "timestamp": "2026-04-29T22:04:07.688465"
+}
